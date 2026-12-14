@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
         - name: web
-          image: certichain-web:local    # image construite sur le PC et chargée dans kind (4.1)
-          imagePullPolicy: IfNotPresent  # ne pas la chercher sur Docker Hub : elle est déjà dans le cluster
+          image: <compte-dockerhub>/certichain-web:<identifiant-du-commit>   # image publiée sur Docker Hub par le pipeline (partie 7)
+          imagePullPolicy: IfNotPresent  # la télécharger depuis Docker Hub seulement si le cluster ne l'a pas déjà
           ports:
             - containerPort: 5000
           env:
