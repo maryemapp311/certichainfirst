@@ -3,10 +3,7 @@ name: Image Docker
 
 on:
   push:
-    branches:
-      - main
-      - feature/kubernetes
-  workflow_dispatch:             # se déclenche à chaque push (ou fusion de Pull Request) sur main
+    branches: [main]               # se déclenche à chaque push (ou fusion de Pull Request) sur main
 
 jobs:
   image:
