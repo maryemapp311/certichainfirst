@@ -1,28 +1,18 @@
-## Partie 6 – Alertes DAST avec OWASP ZAP 2.17.1 (avant correction)
+## Partie 8 – Comparaison avant / après
 
-Bilan : High 0 · Medium 3 · Low 6 · Informational 3
+| Outil   | Avant                               | Après                                                   |
+|---------|-------------------------------------|---------------------------------------------------------|
+| Bandit  | 4 alertes (High 1, Medium 1, Low 2) | No issues identified                                    |
+| Semgrep | 13 findings                         | 12 findings : configuration (Dockerfile, k8s, pipeline) |
+| ZAP     | Medium 3 · Low 6 · Info 3           | Medium 2 · Low 5 · Info 4                               |
 
-| Alerte ZAP                                         | Niveau        | Page(s)                    | Faille                   |
-|----------------------------------------------------|---------------|----------------------------|--------------------------|
-| Absence of Anti-CSRF Tokens                        | Medium        | /emettre, /admin/connexion | 6 – CSRF                 |
-| Content Security Policy (CSP) Header Not Set       | Medium        | toutes                     | Bonus                    |
-| Missing Anti-clickjacking Header                   | Medium        | toutes                     | Bonus                    |
-| Server Leaks Version Information (Werkzeug/3.1.9)  | Low           | toutes                     | 4 – Debug                |
-| X-Content-Type-Options Header Missing              | Low           | toutes                     | Bonus                    |
-| Permissions Policy Header Not Set                  | Low           | toutes                     | Durcissement             |
-| Cross-Origin-Embedder / Opener / Resource-Policy   | Low           | toutes                     | Durcissement             |
-| Information Disclosure - Suspicious Comments       | Informational | toutes                     | Commentaire HTML visible |
-| Non-Storable / Storable and Cacheable Content      | Informational | plusieurs                  | Information              |
+| Faille                         | Avant                        | Après                          | Commit  |
+|--------------------------------|------------------------------|--------------------------------|---------|
+| 1 – XSS                        | Script exécuté               | Texte échappé                  | f581187 |
+| 2 – Suppression sans connexion | CC-2026-0001 supprimée       | 405 Method Not Allowed         | f581187 |
+| 3 – Secrets dans le code       | admin123 et dev dans le code | Dans .env, hors de Git         | f581187 |
+| 4 – Mode debug                 | Werkzeug, Debugger PIN       | Gunicorn                       | f581187 |
+| 5 – Essais illimités           | 11 essais sans blocage       | 429 au 6e essai                | f581187 |
+| 6 – Pas de jeton CSRF          | Formulaires sans jeton       | Jeton présent, 400 sans jeton  | f581187 |
 
-## Bilan : qui trouve quoi ?
-
-| Faille                         | Tests manuels | SAST (Semgrep, Bandit) | DAST (ZAP) |
-|--------------------------------|---------------|------------------------|------------|
-| 1 – XSS                        | Oui           | Oui                    | Non        |
-| 2 – Suppression sans connexion | Oui           | Non                    | Non        |
-| 3 – Secrets dans le code       | Oui           | Oui                    | Non        |
-| 4 – Mode debug                 | Oui           | Oui                    | Oui        |
-| 5 – Essais illimités           | Oui           | Non                    | Non        |
-| 6 – Pas de jeton CSRF          | Non           | Non                    | Oui        |
-
-Aucune méthode ne trouve tout : il faut les combiner.
+Restent pour le TP 4 : conteneur en root, sécurité des Pods Kubernetes, épinglage des actions GitHub.
