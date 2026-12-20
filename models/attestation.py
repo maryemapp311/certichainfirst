@@ -1,16 +1,16 @@
-# models/attestation.py : le MOD√àLE ‚Äî les donn√©es d'une attestation et tout ce qui touche √† Redis
+# models/attestation.py : le MOD+ÍLE G«ˆ les donn+¨es d'une attestation et tout ce qui touche +· Redis
 import os                                  # lire REDIS_HOST
-from dataclasses import asdict, dataclass  # dataclass : une classe qui sert √† porter des donn√©es
-from datetime import date, datetime        # l'ann√©e en cours, la date et l'heure
+from dataclasses import asdict, dataclass  # dataclass : une classe qui sert +· porter des donn+¨es
+from datetime import date, datetime        # l'ann+¨e en cours, la date et l'heure
 
-import redis                               # la base de donn√©es
+import redis                               # la base de donn+¨es
 
-# --- La connexion √† Redis : seul le Mod√®le parle √† la base ---
+# --- La connexion +· Redis : seul le Mod+øle parle +· la base ---
 db = redis.Redis(
     host=os.getenv("REDIS_HOST", "localhost"),  # "redis" dans Compose et Kubernetes
     port=6379,
-    decode_responses=True,                 # du texte plut√¥t que des octets
-    socket_connect_timeout=1,              # abandonner apr√®s 1 seconde
+    decode_responses=True,                 # du texte plut+¶t que des octets
+    socket_connect_timeout=1,              # abandonner apr+øs 1 seconde
 )
 
 
@@ -24,7 +24,7 @@ class Attestation:
     mention: str
     emise_le: str
 
-    # --- Cr√©er : INCR (compteur), HSET (fiche), LPUSH (liste) ---
+    # --- Cr+¨er : INCR (compteur), HSET (fiche), LPUSH (liste) ---
     @staticmethod
     def creer(nom, formation, date_fin, mention):
         numero = db.incr("compteur:attestations")                     # 1, 2, 3...
@@ -37,16 +37,16 @@ class Attestation:
             emise_le=datetime.now().strftime("%d/%m/%Y %H:%M"),
         )
         db.hset(f"attestation:{attestation.identifiant}", mapping=asdict(attestation))  # la fiche
-        db.lpush("attestations", attestation.identifiant)              # en t√™te de la liste
+        db.lpush("attestations", attestation.identifiant)              # en t+¨te de la liste
         return attestation
 
     # --- Trouver une attestation par son identifiant (None si elle n'existe pas) ---
     @staticmethod
     def trouver(identifiant):
-        champs = db.hgetall(f"attestation:{identifiant}")              # {} si la cl√© n'existe pas
+        champs = db.hgetall(f"attestation:{identifiant}")              # {} si la cl+¨ n'existe pas
         return Attestation(**champs) if champs else None
 
-    # --- Lister toutes les attestations, la plus r√©cente d'abord ---
+    # --- Lister toutes les attestations, la plus r+¨cente d'abord ---
     @staticmethod
     def lister():
         identifiants = db.lrange("attestations", 0, -1)
